@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Clima</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #83a4d4, #b6fbff);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+  
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">🌤 App Clima</span>
+    </div>
+  </nav>
+
+  <div class="container d-flex justify-content-center align-items-center">
+    <div class="card p-4 text-center" style="width: 28rem;">
+      <h2 class="mb-3">Consulta el clima</h2>
+      <div class="input-group mb-3">
+        <input class="form-control inputCity" type="text" placeholder="Escribe una ciudad...">
+        <button id="btn" type="button" class="btn btn-dark">
+          Buscar
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+            class="bi bi-search ms-1" viewBox="0 0 16 16">
+            <path
+              d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 
+              3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 
+              1 0 0 0-.115-.1zM12 6.5a5.5 
+              5.5 0 1 1-11 0 5.5 5.5 0 0 1 
+              11 0" />
+          </svg>
+        </button>
+      </div>
+
+    
+      <div id="container" class="mt-3"></div>
+    </div>
+  </div>
+
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    buildHtml()
+    $('#btn').click(function () {
+      
+      var city = $('.inputCity').val();
+      const apiKey = 'eabab65e54b94dd09c0223613251109';
+      const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+
+      $.getJSON(url, function (data) {
+        saveCache(data)
+        buildHtml()
+      
+      }).fail(function () {
+        $("#container").html(`<div class="alert alert-danger">❌ No se encontró la ciudad, intenta de nuevo.</div>`);
+      });
+    });
+
+    function saveCache(data){
+        localStorage.setItem('locationName', data.location.name);
+        localStorage.setItem('locationCountry', data.location.country);
+        localStorage.setItem('currentTemp_c', data.current.temp_c);
+        localStorage.setItem('ConditionText', data.current.condition.text);
+        localStorage.setItem('ConditionIcon', data.current.condition.icon);
+    }
+function buildHtml(){
+  
+        $("#container").html(`<div class="card bg-light p-3">
+            <h4 class="mb-3">${localStorage.getItem('locationName')}, ${localStorage.getItem('locationCountry')}</h4>
+            <h2>${localStorage.getItem('currentTemp_c')}°C</h2>
+            <p><strong>Condición:</strong> ${localStorage.getItem('ConditionText')}</p>
+            <img src="${localStorage.getItem('ConditionIcon')}" >
+          </div>`);
+}
+
+
+  
+  </script>
+
+</body>
+
+</html>
